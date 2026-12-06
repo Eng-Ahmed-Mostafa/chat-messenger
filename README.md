@@ -52,10 +52,6 @@ npm run dev
 
 For broadcasting, set `BROADCAST_CONNECTION=reverb` plus `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT` and `REVERB_SCHEME` in `.env`, along with the matching `VITE_REVERB_*` values that laravel-echo reads in the browser. Register two users in two browsers to see messages and typing indicators travel live.
 
-## Known issue
-
-`database/migrations/2025_07_12_224026_create_messages_table.php` calls `constraniend()` where it means `constrained()`, so `php artisan migrate` stops at that file until the typo is fixed.
-
 ## What it demonstrates
 
 - WebSockets end to end: broadcasting events, authorizing private channels and reacting to them in a Livewire client.
