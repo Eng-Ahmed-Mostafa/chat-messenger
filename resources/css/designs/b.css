@@ -10,6 +10,8 @@
   background-attachment:fixed;
   font-family:ui-sans-serif,system-ui,"Segoe UI",Inter,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55}
 .ds-b *{box-sizing:border-box}
+html:has(.ds-b){background:#0a1030;height:100%}
+body.ds-b{height:100vh;overflow:hidden}
 .ds-b a{text-decoration:none;color:inherit}
 .b-bar{display:flex;align-items:center;gap:26px;padding:0 26px;height:64px;position:sticky;top:0;z-index:5;
   background:rgba(20,10,46,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -22,7 +24,7 @@
 .b-nav a.is-active{color:#12082b;background:linear-gradient(120deg,var(--mint),#a5f3fc);font-weight:600}
 .b-user{color:var(--dim);font-size:13px}
 .b-caret{color:var(--mint)}
-.b-main{max-width:900px;margin:0 auto;padding:30px 22px 48px}
+.b-main{max-width:900px;margin:0 auto;padding:30px 22px 40px;height:calc(100vh - 64px);overflow-y:auto}
 .b-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:0 4px 16px}
 .b-head h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.02em}
 .b-new{font-size:13px;color:var(--mint)}
@@ -73,7 +75,7 @@
   .b-nav{gap:2px}
   .b-nav a{padding:6px 9px;font-size:12px}
   .b-user{display:none}
-  .b-main{padding:18px 12px 30px}
+  .b-main{padding:18px 12px 30px;height:calc(100vh - 58px)}
   .b-head h1{font-size:20px}
   .b-log{height:calc(100vh - 300px);padding:12px;gap:8px}
   .b-line{grid-template-columns:1fr;gap:2px;padding:10px 12px}
