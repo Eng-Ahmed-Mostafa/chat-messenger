@@ -1,0 +1,56 @@
+/* Direction C - Letter: warm paper, editorial serif, ruled lines, oxblood */
+.ds-c{--paper:#fbf7ef;--ink:#2a2320;--dim:#8a7a68;--rule:#e4dac9;--accent:#7c2d12;
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:17px;line-height:1.65}
+.ds-c *{box-sizing:border-box}
+.ds-c a{text-decoration:none;color:inherit}
+.c-masthead{display:flex;align-items:baseline;justify-content:space-between;gap:24px;max-width:760px;margin:0 auto;
+  padding:34px 24px 16px;border-bottom:1px solid var(--rule)}
+.c-wordmark{font-size:22px;letter-spacing:.1em;text-transform:uppercase}
+.c-nav{display:flex;gap:22px}
+.c-nav a{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);padding-bottom:3px;border-bottom:1px solid transparent}
+.c-nav a:hover{color:var(--ink)}
+.c-nav a.is-active{color:var(--accent);border-bottom-color:var(--accent)}
+.c-main{max-width:760px;margin:0 auto;padding:26px 24px 60px}
+.c-head{display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding-bottom:14px}
+.c-head h1{margin:0;font-size:30px;font-weight:400;letter-spacing:-.01em}
+.c-kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.c-new{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--accent);padding-bottom:2px}
+.c-list{list-style:none;margin:0;padding:0}
+.c-row{display:flex;align-items:baseline;gap:16px;padding:15px 4px;border-top:1px solid var(--rule)}
+.c-row:hover{background:#f4ece0}
+.c-initial{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);width:22px;flex:0 0 22px}
+.c-name{flex:1;font-size:18px}
+.c-row.is-group .c-name{font-style:italic}
+.c-meta{font-size:12.5px;font-style:italic;color:var(--dim);letter-spacing:.02em}
+.c-arrow{color:var(--accent)}
+.c-empty{padding:26px 4px;color:var(--dim);font-style:italic}
+.c-thread{padding:8px 0 0;height:min(56vh,520px);overflow-y:auto}
+.c-msg{padding:16px 0;border-bottom:1px solid var(--rule)}
+.c-msg.is-mine{border-left:3px solid var(--accent);padding-left:16px;margin-left:-19px}
+.c-msg-head{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+.c-speaker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.c-when{font-size:12px;font-style:italic;color:var(--dim)}
+.c-text{font-size:17px;white-space:pre-wrap;word-break:break-word}
+.c-typing{padding:14px 0;color:var(--dim);font-style:italic;font-size:15px;border-bottom:1px solid var(--rule)}
+.c-typing.is-hidden{display:none}
+.c-older{background:none;border:0;border-bottom:1px solid var(--accent);color:var(--accent);font-family:inherit;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;padding:0 0 3px;margin:16px 0 0;cursor:pointer}
+.c-compose{display:flex;align-items:flex-end;gap:14px;border-top:1px solid var(--rule);margin-top:8px;padding-top:18px}
+.c-input{flex:1;background:transparent;border:0;border-bottom:1px solid var(--rule);padding:6px 2px;
+  font-family:inherit;font-size:17px;color:var(--ink);outline:none}
+.c-input:focus{border-bottom-color:var(--accent)}
+.c-send{background:none;border:0;font-family:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--accent);cursor:pointer;padding:6px 0}
+.c-error{color:var(--accent);font-size:13px;font-style:italic;margin:10px 0 0}
+@media (max-width:760px){
+  .c-masthead{padding:20px 16px 12px;flex-wrap:wrap;gap:10px}
+  .c-wordmark{font-size:17px}
+  .c-nav{gap:14px}
+  .c-main{padding:18px 16px 40px}
+  .c-head h1{font-size:24px}
+  .c-thread{height:calc(100vh - 300px)}
+  .c-name{font-size:16px}
+  .c-meta{display:none}
+  .c-msg.is-mine{margin-left:-16px}
+}
