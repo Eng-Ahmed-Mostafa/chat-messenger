@@ -3,6 +3,8 @@
 namespace App\Livewire;
 
 use App\Models\User;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Renderless;
 use Livewire\Component;
 use App\Interface\Chat\ChatInterFace;
 use App\Interface\Message\MessageInterFace;
@@ -10,9 +12,13 @@ use Illuminate\Support\Facades\Auth;
 
 class Chat extends Component
 {
+    #[Locked]
     public int $receiverId;
+
+    #[Locked]
     public User $receiver;
-    public  $messages = [];
+
+    public $chatMessages = [];
     public string $newMessage = '';
     protected $listeners = ['messageReceived'];
 
@@ -27,32 +33,42 @@ class Chat extends Component
 
     public function mount($receiverId)
     {
-        $this->receiverId = $receiverId;
-        $this->receiver = User::findOrFail($receiverId);
+        $this->receiverId = (int) $receiverId;
+        $this->receiver = User::findOrFail($this->receiverId);
         $this->messageReceived();
+        $this->chatRepository->setOnline();
     }
 
     public function sendMessage()
     {
+        $this->newMessage = trim($this->newMessage);
+
+        $this->validate([
+            'newMessage' => ['required', 'string', 'max:5000'],
+        ]);
+
         $message = $this->messageRepository->createMessage($this->receiverId, $this->newMessage);
 
-        $this->messages[] = $message;
+        $this->chatMessages[] = $message;
 
         $this->messageRepository->sentMessage($message);
 
         $this->newMessage = '';
     }
 
+    #[Renderless]
     public function typing()
     {
         $this->chatRepository->userTyping(Auth::id(), $this->receiverId);
     }
 
+    #[Renderless]
     public function setOnline()
     {
         $this->chatRepository->setOnline();
     }
 
+    #[Renderless]
     public function setOffline()
     {
         $this->chatRepository->setOffline();
@@ -60,7 +76,7 @@ class Chat extends Component
 
     public function messageReceived()
     {
-        $this->messages = $this->messageRepository->getMessages($this->receiverId);
+        $this->chatMessages = $this->messageRepository->getMessages($this->receiverId);
     }
 
 

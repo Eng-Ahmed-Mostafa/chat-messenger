@@ -21,10 +21,6 @@ require __DIR__.'/auth.php';
 Route::middleware('auth')->group(function() {
     Route::get('users',Users::class)->name('users');
     Route::get('chat/{receiverId}', Chat::class)->name('chat');
-    Route::post('chat/{receiverId}/send',[Chat::class,'sendMessage']);
-    Route::post('chat/typing',[Chat::class,'typing']);
-    Route::post('/online',[Chat::class,'setOnline']);
-    Route::post('/offline',[Chat::class,'setOffline']);
 
     // groups 
     Route::get('create/group', CreateGroup::class)->name('create.group');

@@ -25,6 +25,7 @@ class CreateGroup extends Component
         return [
             'groupName' => 'required|string|max:255',
             'selectedUsers' => 'required|array|min:1',
+            'selectedUsers.*' => 'integer|exists:users,id',
         ];
     }
 

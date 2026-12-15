@@ -14,7 +14,7 @@ class GroupRepository implements GroupInterFace
     }
 
     public function groupTyping(int $groupId): void{
-        broadcast(new GroupTyping($groupId, Auth::user()->name))->toOthers();
+        broadcast(new GroupTyping($groupId, Auth::user()->name, Auth::id()))->toOthers();
     }
 
     public function createGroup(string $groupName)

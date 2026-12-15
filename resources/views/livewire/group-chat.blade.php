@@ -2,7 +2,7 @@
     <h1 class="text-2xl font-bold text-center text-gray-800">{{ $group->name }}</h1>
     <!-- Messages Box -->
     <div id="chat-box" class="messages overflow-y-auto space-y-3 p-4 bg-gray-50 rounded-lg flex-1">
-        @foreach ($messages as $msg)
+        @foreach ($chatMessages as $msg)
             <div class="flex {{ $msg->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
                 <div class="max-w-xs">
 
@@ -46,50 +46,79 @@
 
     <!-- Message Input -->
     <form id="message-form" wire:submit.prevent="sendMessage" class="mt-4 flex items-center gap-2">
-        <input id="message-input" type="text" wire:model="newMessage" wire:keydown="typing"
+        <input id="message-input" type="text" wire:model="newMessage" wire:keydown.throttle.1000ms="typing"
             placeholder="اكتب رسالة..."
             class="flex-grow px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
         <input type="submit" value="إرسال"
             class="bg-red-500 text-white px-5 py-2 rounded-xl hover:bg-blue-600 transition">
     </form>
 
+    @error('newMessage')
+        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        (function () {
+            const myId = {{ auth()->id() }};
             const groupId = {{ $group->id }};
-            const chatBox = document.getElementById('chat-box');
-            const typingIndicator = document.getElementById('typing-indicator');
-            const innerTypingIndicator = document.getElementById('innerTypingIndicator');
 
-            console.log(groupId);
-            window.Echo.private(`group.${groupId}`).listen('GroupMessageSent', (e) => {
-                console.log(e);
-                Livewire.dispatch('messageReceived');
-            });
+            window.chatWired = window.chatWired || {};
 
+            window.groupChatScroll = window.groupChatScroll || function () {
+                const box = document.getElementById('chat-box');
+                if (box) {
+                    box.scrollTop = box.scrollHeight;
+                }
+            };
 
+            function showTyping(userName) {
+                const indicator = document.getElementById('typing-indicator');
+                const inner = document.getElementById('innerTypingIndicator');
+                if (!indicator || !inner) {
+                    return;
+                }
 
-            window.Echo.private(`group.typing.${groupId}`)
-                .listen('GroupTyping', (e) => {
-                    if (e.userName !== "{{ auth()->user()->name }}") {
-                        innerTypingIndicator.innerText = `${e.userName} يكتب الآن...`;
-                        typingIndicator.classList.remove('hidden');
+                inner.innerText = userName + ' يكتب الآن...';
+                indicator.classList.remove('hidden');
 
-                        clearTimeout(window.typingTimeout);
-                        window.typingTimeout = setTimeout(() => {
-                            typingIndicator.classList.add('hidden');
-                            innerTypingIndicator.innerText = '';
-                        }, 5000);
-                    }
+                clearTimeout(window.typingTimeout);
+                window.typingTimeout = setTimeout(function () {
+                    indicator.classList.add('hidden');
+                    inner.innerText = '';
+                }, 5000);
+            }
 
-                });
+            function wire() {
+                if (!window.chatWired.scrollBound) {
+                    window.chatWired.scrollBound = true;
+                    Livewire.on('messageReceived', function () {
+                        setTimeout(window.groupChatScroll, 100);
+                    });
+                }
 
-            Livewire.on('messageReceived', () => {
-                setTimeout(() => {
-                    chatBox.scrollTop = chatBox.scrollHeight;
-                }, 100);
-            });
+                const key = 'group-' + groupId;
 
+                if (!window.chatWired[key]) {
+                    window.chatWired[key] = true;
 
-        });
+                    window.Echo.private('group.' + groupId)
+                        .listen('GroupMessageSent', function () {
+                            Livewire.dispatch('messageReceived');
+                        });
+
+                    window.Echo.private('group.typing.' + groupId)
+                        .listen('GroupTyping', function (e) {
+                            if (Number(e.userId) !== myId) {
+                                showTyping(e.userName);
+                            }
+                        });
+                }
+
+                window.groupChatScroll();
+            }
+
+            document.addEventListener('DOMContentLoaded', wire);
+            document.addEventListener('livewire:navigated', wire);
+        })();
     </script>
 </div>

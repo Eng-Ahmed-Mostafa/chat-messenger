@@ -17,7 +17,7 @@ class MessageRepository implements MessageInterFace
             $query->where('receiver_id', $userId)->where('sender_id', $receiverId);
         })->orWhere(function($query) use ($receiverId, $userId) {
             $query->where('receiver_id', $receiverId)->where('sender_id', $userId);
-        })->oldest()->get();
+        })->orderBy('id')->get();
     }
 
     public function createMessage(int $receiverId, string $message)
@@ -37,7 +37,7 @@ class MessageRepository implements MessageInterFace
     // Group message methods
     public function getGroupMessages(int $groupId)
     {
-        return GroupMessage::where('group_id', $groupId)->with('sender')->oldest()->get();
+        return GroupMessage::where('group_id', $groupId)->with('sender')->orderBy('id')->get();
     }
 
     public function createGroupMessage(int $groupId, string $message)
