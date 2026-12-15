@@ -1,15 +1,15 @@
 <div wire:poll.60s="setOnline">
     <div class="c-head">
         <div>
-            <p class="c-kicker">{{ $isGroup ? 'Circle' : 'Correspondence' }}</p>
+            <p class="c-kicker">{{ $isGroup ? 'Group' : 'Direct message' }}</p>
             <h1>{{ $title }}</h1>
         </div>
-        <a href="{{ route('users') }}" class="c-new" wire:navigate>All letters</a>
+        <a href="{{ route('users') }}" class="c-new" wire:navigate>All chats</a>
     </div>
 
     <div id="chat-box" class="c-thread">
         @if ($hasMore)
-            <button type="button" wire:click="loadOlder" data-load-older class="c-older">Earlier letters</button>
+            <button type="button" wire:click="loadOlder" data-load-older class="c-older">Load older messages</button>
         @endif
 
         @foreach ($chatMessages as $msg)
@@ -23,7 +23,7 @@
         @endforeach
 
         <div id="typing-indicator" class="c-typing is-hidden">
-            <span id="innerTypingIndicator">{{ $isGroup ? '' : $title . ' is writing…' }}</span>
+            <span id="innerTypingIndicator">{{ $isGroup ? '' : $title . ' is typing...' }}</span>
         </div>
     </div>
 

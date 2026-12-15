@@ -9,11 +9,11 @@
 </head>
 <body class="ds-c">
     <header class="c-masthead">
-        <a href="{{ route('dashboard') }}" class="c-wordmark">Correspondence</a>
+        <a href="{{ route('dashboard') }}" class="c-wordmark">Chat</a>
         <nav class="c-nav">
-            <a href="{{ route('users') }}" class="{{ request()->routeIs('users', 'chat', 'chat.group', 'create.group') ? 'is-active' : '' }}">Letters</a>
-            <a href="{{ route('dashboard') }}">Today</a>
-            <a href="{{ route('profile') }}">You</a>
+            <a href="{{ route('users') }}" class="{{ request()->routeIs('users', 'chat', 'chat.group', 'create.group') ? 'is-active' : '' }}">Chats</a>
+            <a href="{{ route('dashboard') }}">Dashboard</a>
+            <a href="{{ route('profile') }}">Account</a>
         </nav>
     </header>
     <main class="c-main">{{ $slot }}</main>

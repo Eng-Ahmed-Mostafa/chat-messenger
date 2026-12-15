@@ -9,13 +9,13 @@
 </head>
 <body class="ds-b">
     <header class="b-bar">
-        <span class="b-brand">chat<span class="b-brand-dot">:</span>console</span>
+        <span class="b-brand">Chat</span>
         <nav class="b-nav">
-            <a href="{{ route('users') }}" class="{{ request()->routeIs('users', 'chat', 'chat.group', 'create.group') ? 'is-active' : '' }}">channels</a>
-            <a href="{{ route('dashboard') }}">status</a>
-            <a href="{{ route('profile') }}">account</a>
+            <a href="{{ route('users') }}" class="{{ request()->routeIs('users', 'chat', 'chat.group', 'create.group') ? 'is-active' : '' }}">Chats</a>
+            <a href="{{ route('dashboard') }}">Dashboard</a>
+            <a href="{{ route('profile') }}">Account</a>
         </nav>
-        <div class="b-user">{{ auth()->user()->name }}<span class="b-caret">_</span></div>
+        <div class="b-user">{{ auth()->user()->name }}</div>
     </header>
     <main class="b-main">{{ $slot }}</main>
 </body>

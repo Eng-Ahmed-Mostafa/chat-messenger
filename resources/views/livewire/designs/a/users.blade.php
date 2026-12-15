@@ -2,7 +2,7 @@
     <header class="a-pane-head">
         <div>
             <h1 class="a-title">Chats</h1>
-            <p class="a-sub">{{ $users->count() }} people · {{ $groups->count() }} groups</p>
+            <p class="a-sub">{{ $users->count() }} people · {{ $groups->count() }} {{ $groups->count() === 1 ? 'group' : 'groups' }}</p>
         </div>
         <a href="{{ route('create.group') }}" class="a-new">New group</a>
     </header>

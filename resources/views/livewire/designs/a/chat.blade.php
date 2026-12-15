@@ -29,7 +29,7 @@
 
     <form wire:submit.prevent="sendMessage" class="a-compose">
         <input id="message-input" type="text" wire:model="newMessage" wire:keydown.throttle.1000ms="typing"
-            placeholder="اكتب رسالة..." class="a-input">
+            placeholder="Write a message..." class="a-input">
         <button type="submit" class="a-send">Send</button>
     </form>
 
