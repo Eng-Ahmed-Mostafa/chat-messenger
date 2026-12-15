@@ -29,7 +29,7 @@
                 @foreach ($users as $user)
                     <label class="flex items-center space-x-2">
                         <input type="checkbox" wire:model="selectedUsers" value="{{ $user->id }}">
-                        <span>{{ $user->name }} ({{ $user->email }})</span>
+                        <span>{{ $user->name }}</span>
                     </label>
                 @endforeach
             </div>

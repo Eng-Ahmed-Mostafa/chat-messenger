@@ -1,7 +1,16 @@
 <div wire:poll.60s="setOnline" class="max-w-3xl mx-auto mt-2 p-6 bg-white rounded-2xl shadow-md h-[500px] flex flex-col justify-between">
-    <h1 class="text-2xl font-bold text-center text-gray-800">{{ $receiver->name }}</h1>
+    <h1 class="text-2xl font-bold text-center text-gray-800">{{ $receiverName }}</h1>
     <!-- Messages Box -->
     <div id="chat-box" class="messages overflow-y-auto space-y-3 p-4 bg-gray-50 rounded-lg flex-1">
+        @if ($hasMore)
+            <div class="text-center">
+                <button type="button" wire:click="loadOlder" data-load-older
+                    class="text-sm text-blue-600 hover:text-blue-800 underline">
+                    Load older messages
+                </button>
+            </div>
+        @endif
+
         @foreach ($chatMessages as $msg)
             <div class="flex {{ $msg->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
                 <div>
@@ -19,7 +28,7 @@
         <!-- Typing Indicator -->
         <div id="typing-indicator" class="flex justify-start hidden">
             <div class="bg-gray-300 text-gray-700 text-sm px-3 py-1 rounded-full animate-pulse">
-                {{ $receiver->name }} يكتب الآن...
+                {{ $receiverName }} يكتب الآن...
             </div>
         </div>
     </div>
@@ -39,7 +48,7 @@
     <script>
         (function () {
             const myId = {{ auth()->id() }};
-            const receiverId = {{ $receiver->id }};
+            const receiverId = {{ $receiverId }};
 
             window.chatWired = window.chatWired || {};
 
@@ -62,6 +71,36 @@
                     indicator.classList.add('hidden');
                 }, 5000);
             }
+
+            // Keep the reader's place when older messages are prepended.
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('[data-load-older]')) {
+                    return;
+                }
+
+                const box = document.getElementById('chat-box');
+                if (!box) {
+                    return;
+                }
+
+                const height = box.scrollHeight;
+                const top = box.scrollTop;
+                let tries = 0;
+
+                const keep = setInterval(function () {
+                    const current = document.getElementById('chat-box');
+
+                    if (!current || ++tries > 20) {
+                        clearInterval(keep);
+                        return;
+                    }
+
+                    if (current.scrollHeight !== height) {
+                        current.scrollTop = current.scrollHeight - height + top;
+                        clearInterval(keep);
+                    }
+                }, 50);
+            });
 
             function wire() {
                 if (!window.chatWired.scrollBound) {

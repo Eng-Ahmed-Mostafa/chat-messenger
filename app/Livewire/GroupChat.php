@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\LimitsMessageSending;
 use App\Models\Group;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
@@ -13,11 +14,14 @@ use Illuminate\Support\Facades\Auth;
 
 class GroupChat extends Component
 {
+    use LimitsMessageSending;
+
     #[Locked]
     public Group $group;
 
     public $chatMessages = [];
     public string $newMessage = '';
+    public int $limit = 50;
     protected $listeners = ['messageReceived'];
     protected GroupInterFace $groupRepository;
     protected MessageInterFace $messageRepository;
@@ -34,7 +38,7 @@ class GroupChat extends Component
 
         $this->ensureMember();
 
-        $this->chatMessages = $this->messageRepository->getGroupMessages($this->group->id);
+        $this->messageReceived();
     }
 
     public function sendMessage()
@@ -47,12 +51,25 @@ class GroupChat extends Component
             'newMessage' => ['required', 'string', 'max:5000'],
         ]);
 
+        if (! $this->ensureCanSendMessages()) {
+            return;
+        }
+
         $message = $this->messageRepository->createGroupMessage($this->group->id, $this->newMessage);
 
         $this->chatMessages[] = $message;
 
         $this->messageRepository->sentGroupMessage($message);
         $this->newMessage = '';
+    }
+
+    public function loadOlder()
+    {
+        $this->ensureMember();
+
+        $this->limit += 50;
+
+        $this->messageReceived();
     }
 
     #[Renderless]
@@ -65,12 +82,14 @@ class GroupChat extends Component
 
     public function messageReceived()
     {
-        $this->chatMessages = $this->messageRepository->getGroupMessages($this->group->id);
+        $this->chatMessages = $this->messageRepository->getGroupMessages($this->group->id, $this->limit);
     }
 
     public function render()
     {
-        return view('livewire.group-chat')->layout('layouts.app');
+        return view('livewire.group-chat', [
+            'hasMore' => $this->messageRepository->countGroupMessages($this->group->id) > count($this->chatMessages),
+        ])->layout('layouts.app');
     }
 
     /**

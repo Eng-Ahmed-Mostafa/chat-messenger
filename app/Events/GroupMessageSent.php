@@ -26,4 +26,22 @@ class GroupMessageSent implements ShouldBroadcastNow
         return new PrivateChannel('group.' . $this->message->group_id);
     }
 
+    /**
+     * Send the message and the sender's name only. Broadcasting the loaded
+     * model put every sender's email address in every member's browser.
+     */
+    public function broadcastWith(): array
+    {
+        return [
+            'id' => $this->message->id,
+            'group_id' => $this->message->group_id,
+            'message' => $this->message->message,
+            'created_at' => $this->message->created_at,
+            'sender' => [
+                'id' => $this->message->sender?->id,
+                'name' => $this->message->sender?->name,
+            ],
+        ];
+    }
+
 }

@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\LimitsMessageSending;
 use App\Models\User;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
@@ -12,14 +13,17 @@ use Illuminate\Support\Facades\Auth;
 
 class Chat extends Component
 {
+    use LimitsMessageSending;
+
     #[Locked]
     public int $receiverId;
 
     #[Locked]
-    public User $receiver;
+    public string $receiverName = '';
 
     public $chatMessages = [];
     public string $newMessage = '';
+    public int $limit = 50;
     protected $listeners = ['messageReceived'];
 
     protected MessageInterFace $messageRepository;
@@ -34,7 +38,7 @@ class Chat extends Component
     public function mount($receiverId)
     {
         $this->receiverId = (int) $receiverId;
-        $this->receiver = User::findOrFail($this->receiverId);
+        $this->receiverName = User::findOrFail($this->receiverId)->name;
         $this->messageReceived();
         $this->chatRepository->setOnline();
     }
@@ -47,6 +51,10 @@ class Chat extends Component
             'newMessage' => ['required', 'string', 'max:5000'],
         ]);
 
+        if (! $this->ensureCanSendMessages()) {
+            return;
+        }
+
         $message = $this->messageRepository->createMessage($this->receiverId, $this->newMessage);
 
         $this->chatMessages[] = $message;
@@ -54,6 +62,13 @@ class Chat extends Component
         $this->messageRepository->sentMessage($message);
 
         $this->newMessage = '';
+    }
+
+    public function loadOlder()
+    {
+        $this->limit += 50;
+
+        $this->messageReceived();
     }
 
     #[Renderless]
@@ -76,12 +91,14 @@ class Chat extends Component
 
     public function messageReceived()
     {
-        $this->chatMessages = $this->messageRepository->getMessages($this->receiverId);
+        $this->chatMessages = $this->messageRepository->getMessages($this->receiverId, $this->limit);
     }
 
 
     public function render()
     {
-        return view('livewire.chat')->layout('layouts.app');
+        return view('livewire.chat', [
+            'hasMore' => $this->messageRepository->countMessages($this->receiverId) > count($this->chatMessages),
+        ])->layout('layouts.app');
     }
 }

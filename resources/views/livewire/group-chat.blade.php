@@ -2,6 +2,15 @@
     <h1 class="text-2xl font-bold text-center text-gray-800">{{ $group->name }}</h1>
     <!-- Messages Box -->
     <div id="chat-box" class="messages overflow-y-auto space-y-3 p-4 bg-gray-50 rounded-lg flex-1">
+        @if ($hasMore)
+            <div class="text-center">
+                <button type="button" wire:click="loadOlder" data-load-older
+                    class="text-sm text-blue-600 hover:text-blue-800 underline">
+                    Load older messages
+                </button>
+            </div>
+        @endif
+
         @foreach ($chatMessages as $msg)
             <div class="flex {{ $msg->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
                 <div class="max-w-xs">
@@ -87,6 +96,36 @@
                     inner.innerText = '';
                 }, 5000);
             }
+
+            // Keep the reader's place when older messages are prepended.
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('[data-load-older]')) {
+                    return;
+                }
+
+                const box = document.getElementById('chat-box');
+                if (!box) {
+                    return;
+                }
+
+                const height = box.scrollHeight;
+                const top = box.scrollTop;
+                let tries = 0;
+
+                const keep = setInterval(function () {
+                    const current = document.getElementById('chat-box');
+
+                    if (!current || ++tries > 20) {
+                        clearInterval(keep);
+                        return;
+                    }
+
+                    if (current.scrollHeight !== height) {
+                        current.scrollTop = current.scrollHeight - height + top;
+                        clearInterval(keep);
+                    }
+                }, 50);
+            });
 
             function wire() {
                 if (!window.chatWired.scrollBound) {
