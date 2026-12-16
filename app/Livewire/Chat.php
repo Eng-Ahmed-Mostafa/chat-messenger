@@ -62,6 +62,8 @@ class Chat extends Component
         $this->messageRepository->sentMessage($message);
 
         $this->newMessage = '';
+
+        $this->dispatch('scrollToLatest');
     }
 
     public function loadOlder()

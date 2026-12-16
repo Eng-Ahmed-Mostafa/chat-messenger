@@ -8,6 +8,12 @@
     </header>
 
     <div id="chat-box" class="sp-thread">
+        @if (count($chatMessages) === 0)
+            <div class="sp-thread-empty">
+                <strong>No messages yet</strong>
+                {{ $isGroup ? 'Send the first message to this group.' : 'Say hello to ' . $title . '.' }}
+            </div>
+        @endif
         @if ($hasMore)
             <button type="button" wire:click="loadOlder" data-load-older class="sp-older">Load older messages</button>
         @endif

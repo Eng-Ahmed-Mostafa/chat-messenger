@@ -61,6 +61,8 @@ class GroupChat extends Component
 
         $this->messageRepository->sentGroupMessage($message);
         $this->newMessage = '';
+
+        $this->dispatch('scrollToLatest');
     }
 
     public function loadOlder()

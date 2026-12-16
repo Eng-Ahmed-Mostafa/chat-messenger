@@ -39,8 +39,10 @@ class CreateGroup extends Component
         $group = $this->groupRepository->createGroup($this->groupName);
         $this->groupRepository->addUsersToGroup($group->id, $userIds);
 
-        session()->flash('success', 'تم إنشاء المجموعة بنجاح!');
+        session()->flash('success', 'Group created.');
         $this->reset(['groupName', 'selectedUsers']);
+
+        $this->redirect(route('chat.group', $group->id), navigate: true);
     }
 
 

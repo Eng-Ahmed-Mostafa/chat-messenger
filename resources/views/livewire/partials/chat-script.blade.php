@@ -61,6 +61,9 @@
                 Livewire.on('messageReceived', function () {
                     setTimeout(window.chatScroll, 100);
                 });
+                Livewire.on('scrollToLatest', function () {
+                    setTimeout(window.chatScroll, 60);
+                });
             }
 
             const key = (isGroup ? 'group-' : 'chat-') + (isGroup ? groupId : myId + '-' + receiverId);

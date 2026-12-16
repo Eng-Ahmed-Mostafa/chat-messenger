@@ -211,3 +211,49 @@
   .sp-head{padding-left:14px;padding-right:14px}
 }
 .sp-msg.is-theirs{align-self:flex-start}
+
+/* fixes: auth heading + card width, scrollable panes, modal, messages */
+.app .ds-auth-head{margin-bottom:18px}
+.app .ds-auth-head h1{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em}
+.app .ds-auth-head p{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.authcard{width:392px;max-width:calc(100vw - 40px)}
+.sp-main .a-page > .a-pane{flex:0 0 auto}
+.a-ok{margin:0;padding:9px 12px;border-left:3px solid var(--accent);background:#f7f2ea;color:var(--ink);
+  font-size:12.5px;border-radius:0 8px 8px 0}
+.a-danger,.a-ghost{border:0;border-radius:11px;padding:10px 16px;font-size:13px;font-weight:500;
+  font-family:inherit;cursor:pointer;line-height:1.2}
+.a-danger{background:var(--accent);color:#fffdfa}
+.a-danger:hover{background:#96462f}
+.a-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.a-ghost:hover{background:#f6f2eb}
+.a-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:#fbf8f3;
+  border:0;border-radius:11px;padding:11px 18px;font-size:13.5px;font-weight:500;font-family:inherit}
+.a-btn:hover{background:#3a352f}
+.a-btn.a-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.a-btn.a-ghost:hover{background:#f6f2eb}
+.ds-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.ds-modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;
+  padding:40px 16px;overflow-y:auto}
+.ds-modal-backdrop{position:fixed;inset:0;background:rgba(34,31,28,.45)}
+.ds-modal-card{position:relative;width:100%;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 24px 60px -30px rgba(34,31,28,.55)}
+.ds-modal-card .p-6{padding:24px}
+.ds-modal-card h2{margin:0 0 6px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.ds-modal-card p{margin:0;font-size:12.5px;color:var(--muted)}
+.ds-modal-card input[type=password]{width:100%;border:1px solid var(--line);border-radius:11px;
+  padding:11px 14px;font-size:14.5px;font-family:inherit;background:#fdfbf7;color:var(--ink);margin-top:6px}
+.ds-modal-card input[type=password]:focus{outline:none;border-color:#d5cabb;background:#fff}
+.sp-thread-empty{margin:auto;text-align:center;color:var(--muted);font-size:13px;padding:24px}
+.sp-thread-empty strong{display:block;color:var(--ink);font-size:14px;font-weight:600;margin-bottom:4px}
+.ds-modal-card .flex{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:18px}
+.ds-modal-card .mt-6{margin-top:18px}
+.ds-modal-card .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.app .ds-form p.a-err,.app .ds-form .a-err{color:var(--accent)}
+.app .ds-form button.a-danger{background:var(--accent);color:#fffdfa;border:0}
+.app .ds-form button.a-danger:hover{background:#96462f}
+.app .ds-form button.a-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.app .ds-form button.a-ghost:hover{background:#f6f2eb}
+.app .ds-form a.a-btn{color:#fbf8f3;font-size:13.5px;font-weight:500}
+.app .ds-form a.a-btn:hover{color:#fbf8f3}
+.app .ds-form a.a-btn.a-ghost{color:var(--ink)}
