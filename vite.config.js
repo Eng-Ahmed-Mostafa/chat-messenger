@@ -6,9 +6,7 @@ export default defineConfig({
         laravel({
             input: [
             'resources/css/app.css',
-            'resources/css/designs/a.css',
-            'resources/css/designs/b.css',
-            'resources/css/designs/c.css',
+            'resources/css/chat.css',
             'resources/js/app.js',
         ],
             refresh: true,

@@ -3,7 +3,6 @@
 namespace App\Livewire;
 
 use App\Interface\User\UserInterFace;
-use App\Support\Design;
 use Livewire\Component;
 
 class Users extends Component
@@ -21,7 +20,7 @@ class Users extends Component
     {
         $groups = $this->userRepository->getAuthGroups();
         $users = $this->userRepository->getAnotherUsers();
-        return view('livewire.designs.'.Design::current().'.users', compact('users', 'groups'))
-            ->layout('layouts.designs.'.Design::current());
+        return view('livewire.users', compact('users', 'groups'))
+            ->layout('layouts.app');
     }
 }

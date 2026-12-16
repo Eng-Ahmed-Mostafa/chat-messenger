@@ -1,4 +1,3 @@
-@php($d = \App\Support\Design::current())
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -6,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Chat') }}</title>
-    @vite(["resources/css/designs/{$d}.css", 'resources/js/app.js'])
+    @vite(['resources/css/chat.css', 'resources/js/app.js'])
 </head>
-<body class="ds-{{ $d }}">
-    <div class="{{ $d }}-authwrap">
-        <a href="{{ route('login') }}" class="{{ $d }}-authbrand">Chat</a>
-        <div class="{{ $d }}-authcard ds-form">
+<body class="app">
+    <div class="authwrap">
+        <a href="{{ route('login') }}" class="authbrand">Chat</a>
+        <div class="authcard ds-form">
             {{ $slot }}
         </div>
     </div>

@@ -7,20 +7,19 @@ use App\Livewire\CreateGroup;
 use App\Models\Group;
 use App\Models\Message;
 use App\Models\User;
-use App\Support\Design;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome');
 
 Route::get('dashboard', function () {
-    return view('designs.'.Design::current().'.dashboard', [
+    return view('dashboard', [
         'people' => User::where('id', '!=', auth()->id())->count(),
         'groups' => Group::count(),
         'messages' => Message::count(),
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('profile', fn () => view('designs.'.Design::current().'.profile'))
+Route::get('profile', fn () => view('profile'))
     ->middleware(['auth'])
     ->name('profile');
 

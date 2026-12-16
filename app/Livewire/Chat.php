@@ -4,7 +4,6 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\LimitsMessageSending;
 use App\Models\User;
-use App\Support\Design;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
@@ -98,14 +97,12 @@ class Chat extends Component
 
     public function render()
     {
-        $design = Design::current();
-
-        return view('livewire.designs.'.$design.'.chat', [
+        return view('livewire.chat', [
             'isGroup' => false,
             'title' => $this->receiverName,
             'group' => null,
             'receiverId' => $this->receiverId,
             'hasMore' => $this->messageRepository->countMessages($this->receiverId) > count($this->chatMessages),
-        ])->layout('layouts.designs.'.$design);
+        ])->layout('layouts.app');
     }
 }

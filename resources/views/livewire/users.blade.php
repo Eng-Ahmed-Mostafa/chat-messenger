@@ -1,32 +1,15 @@
-<div class="p-6 bg-white shadow rounded-lg">
-    <div class="flex justify-between items-center">
-        <h1 class="grow font-bold text-3xl">List</h1>
-        <a href="{{ route('create.group') }}" class="bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition">
-            Create Group
-        </a>
+<div>
+    <div class="sp-empty">
+        <div>
+            <h2>Pick a conversation</h2>
+            <p>Choose someone from the list and the thread opens here.</p>
+        </div>
     </div>
-
-    @if ($users->isEmpty())
-        <p class="text-gray-500">No User Exist</p>
-    @else
-        <ul class="divide-y divide-gray-200">
-            @foreach ($groups as $group)
-                <li class="py-2 flex justify-between items-center">
-                    <a href="{{ route('chat.group', $group->id) }}" wire:navigate class="text-lg font-medium text-gray-800 hover:to-blue-500">
-                        {{ $group->name }} (group)
-                    </a>
-                </li>
-            @endforeach
-            @foreach ($users as $user)
-                <li class="py-2 flex justify-between items-center">
-                    <a href="{{ route('chat', $user->id) }}" wire:navigate class="text-lg font-medium text-gray-800 hover:to-blue-500">
-                        {{ $user->name }}
-                    </a>
-                    <span class="text-sm text-white font-bold p-2 rounded {{ $user->isOnline() ? 'bg-green-500' : "bg-gray-500" }}">
-                        {{ $user->isOnline() ? "online" : "offline" }}
-                    </span>
-                </li>
-            @endforeach
-        </ul>
-    @endif
+    <div class="sp-mobile">
+        <div class="sp-mhead">
+            <h1 class="sp-mtitle">Chats</h1>
+            <a class="sp-new" href="{{ route('create.group') }}">New group</a>
+        </div>
+        @include('partials.chat-list', ['people' => $users, 'groups' => $groups])
+    </div>
 </div>

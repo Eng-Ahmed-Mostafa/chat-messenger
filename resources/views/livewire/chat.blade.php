@@ -1,134 +1,41 @@
-<div wire:poll.60s="setOnline" class="max-w-3xl mx-auto mt-2 p-6 bg-white rounded-2xl shadow-md h-[500px] flex flex-col justify-between">
-    <h1 class="text-2xl font-bold text-center text-gray-800">{{ $receiverName }}</h1>
-    <!-- Messages Box -->
-    <div id="chat-box" class="messages overflow-y-auto space-y-3 p-4 bg-gray-50 rounded-lg flex-1">
+<div class="sp-chat" wire:poll.60s="setOnline">
+    <header class="sp-head">
+        <a href="{{ route('users') }}" class="sp-back" wire:navigate aria-label="All chats">&#8592;</a>
+        <div>
+            <h1>{{ $title }}</h1>
+            <p>{{ $isGroup ? 'Group conversation' : 'Direct message' }}</p>
+        </div>
+    </header>
+
+    <div id="chat-box" class="sp-thread">
         @if ($hasMore)
-            <div class="text-center">
-                <button type="button" wire:click="loadOlder" data-load-older
-                    class="text-sm text-blue-600 hover:text-blue-800 underline">
-                    Load older messages
-                </button>
-            </div>
+            <button type="button" wire:click="loadOlder" data-load-older class="sp-older">Load older messages</button>
         @endif
 
         @foreach ($chatMessages as $msg)
-            <div class="flex {{ $msg->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
-                <div>
-                    <div class="max-w-xs px-4 py-2 rounded-2xl text-sm
-                        {{ $msg->sender_id === auth()->id() ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800' }}">
-                        {{ $msg->message }}
-                    </div>
-                    <span class="block text-xs text-gray-500">
-                        {{ $msg->created_at->diffForHumans() }}
-                    </span>
-                </div>
+            <div class="sp-msg {{ $msg->sender_id === auth()->id() ? 'is-mine' : 'is-theirs' }}">
+                @if ($isGroup && $msg->sender_id !== auth()->id())
+                    <span class="sp-speaker">{{ $msg->sender->name }}</span>
+                @endif
+                <div class="sp-bubble">{{ $msg->message }}</div>
+                <span class="sp-when">{{ $msg->created_at->diffForHumans() }}</span>
             </div>
         @endforeach
 
-        <!-- Typing Indicator -->
-        <div id="typing-indicator" class="flex justify-start hidden">
-            <div class="bg-gray-300 text-gray-700 text-sm px-3 py-1 rounded-full animate-pulse">
-                {{ $receiverName }} يكتب الآن...
-            </div>
+        <div id="typing-indicator" class="sp-typing is-hidden">
+            <span id="innerTypingIndicator">{{ $isGroup ? '' : $title . ' is typing...' }}</span>
         </div>
     </div>
 
-    <!-- Message Input -->
-    <form id="message-form" wire:submit.prevent="sendMessage" class="mt-4 flex items-center gap-2">
-        <input id="message-input" type="text" wire:model="newMessage" wire:keydown.throttle.1000ms="typing" placeholder="اكتب رسالة..."
-            class="flex-grow px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
-        <input type="submit" value="إرسال"
-            class="bg-red-500 text-white px-5 py-2 rounded-xl hover:bg-blue-600 transition">
+    <form wire:submit.prevent="sendMessage" class="sp-compose">
+        <input id="message-input" type="text" wire:model="newMessage" wire:keydown.throttle.1000ms="typing"
+            placeholder="Write a message..." class="sp-input">
+        <button type="submit" class="sp-send">Send</button>
     </form>
 
     @error('newMessage')
-        <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+        <p class="sp-err">{{ $message }}</p>
     @enderror
 
-    <script>
-        (function () {
-            const myId = {{ auth()->id() }};
-            const receiverId = {{ $receiverId }};
-
-            window.chatWired = window.chatWired || {};
-
-            window.chatScroll = window.chatScroll || function () {
-                const box = document.getElementById('chat-box');
-                if (box) {
-                    box.scrollTop = box.scrollHeight;
-                }
-            };
-
-            function showTyping() {
-                const indicator = document.getElementById('typing-indicator');
-                if (!indicator) {
-                    return;
-                }
-
-                indicator.classList.remove('hidden');
-                clearTimeout(window.typingTimeout);
-                window.typingTimeout = setTimeout(function () {
-                    indicator.classList.add('hidden');
-                }, 5000);
-            }
-
-            // Keep the reader's place when older messages are prepended.
-            document.addEventListener('click', function (event) {
-                if (!event.target.closest('[data-load-older]')) {
-                    return;
-                }
-
-                const box = document.getElementById('chat-box');
-                if (!box) {
-                    return;
-                }
-
-                const height = box.scrollHeight;
-                const top = box.scrollTop;
-                let tries = 0;
-
-                const keep = setInterval(function () {
-                    const current = document.getElementById('chat-box');
-
-                    if (!current || ++tries > 20) {
-                        clearInterval(keep);
-                        return;
-                    }
-
-                    if (current.scrollHeight !== height) {
-                        current.scrollTop = current.scrollHeight - height + top;
-                        clearInterval(keep);
-                    }
-                }, 50);
-            });
-
-            function wire() {
-                if (!window.chatWired.scrollBound) {
-                    window.chatWired.scrollBound = true;
-                    Livewire.on('messageReceived', function () {
-                        setTimeout(window.chatScroll, 100);
-                    });
-                }
-
-                const key = 'chat-' + myId + '-' + receiverId;
-
-                if (!window.chatWired[key]) {
-                    window.chatWired[key] = true;
-
-                    window.Echo.private('chat.' + myId + '.' + receiverId)
-                        .listen('SentMessage', function () {
-                            Livewire.dispatch('messageReceived');
-                        });
-
-                    window.Echo.private('typing.' + receiverId + '.' + myId)
-                        .listen('UserTyping', showTyping);
-                }
-
-                window.chatScroll();
-            }
-
-            document.addEventListener('DOMContentLoaded', wire);
-            document.addEventListener('livewire:navigated', wire);
-        })();
-    </script>
+    @include('livewire.partials.chat-script', ['isGroup' => $isGroup, 'groupId' => $isGroup ? $group->id : null, 'receiverId' => $isGroup ? null : $receiverId])
 </div>
