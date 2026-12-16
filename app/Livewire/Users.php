@@ -8,6 +8,8 @@ use Livewire\Component;
 
 class Users extends Component
 {
+    public string $q = '';
+
     protected UserInterFace $userRepository;
 
     public function boot(UserInterFace $userRepository)

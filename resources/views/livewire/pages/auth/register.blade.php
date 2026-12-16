@@ -37,6 +37,7 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div>
+    <div class="ds-auth-head"><h1>Create an account</h1><p>It takes a name, an email and a password.</p></div>
     <form wire:submit="register">
         <!-- Name -->
         <div>

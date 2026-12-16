@@ -8,17 +8,21 @@
     @vite(['resources/css/designs/a.css', 'resources/js/app.js'])
 </head>
 <body class="ds-a">
-    <div class="a-shell">
-        <aside class="a-rail">
-            <a href="{{ route('dashboard') }}" class="a-mark" aria-label="Home">◆</a>
-            <nav class="a-rail-nav">
-                <a href="{{ route('users') }}" class="a-rail-link {{ request()->routeIs('users', 'chat', 'chat.group', 'create.group') ? 'is-active' : '' }}" title="Chats">CH</a>
-                <a href="{{ route('dashboard') }}" class="a-rail-link" title="Dashboard">DB</a>
-                <a href="{{ route('profile') }}" class="a-rail-link" title="Profile">AC</a>
-            </nav>
-            <a href="{{ route('profile') }}" class="a-rail-link" title="Account">AC</a>
+    @php($people = \App\Support\Conversations::people())
+    @php($groups = \App\Support\Conversations::groups())
+    <div class="sp">
+        <aside class="sp-side">
+            <div class="sp-top">
+                <a href="{{ route('users') }}" class="sp-brand">Chat</a>
+                <a href="{{ route('create.group') }}" class="sp-new">New group</a>
+            </div>
+            @include('designs.a._list', ['people' => $people, 'groups' => $groups])
+            <div class="sp-foot">
+                <span>{{ auth()->user()->name }}</span>
+                <a href="{{ route('profile') }}">Account</a>
+            </div>
         </aside>
-        <main class="a-main">{{ $slot }}</main>
+        <main class="sp-main">{{ $slot }}</main>
     </div>
 </body>
 </html>

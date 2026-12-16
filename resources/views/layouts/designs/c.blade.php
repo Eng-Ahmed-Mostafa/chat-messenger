@@ -8,14 +8,18 @@
     @vite(['resources/css/designs/c.css', 'resources/js/app.js'])
 </head>
 <body class="ds-c">
-    <header class="c-masthead">
-        <a href="{{ route('dashboard') }}" class="c-wordmark">Chat</a>
-        <nav class="c-nav">
-            <a href="{{ route('users') }}" class="{{ request()->routeIs('users', 'chat', 'chat.group', 'create.group') ? 'is-active' : '' }}">Chats</a>
+    <header class="sf-bar">
+        <a href="{{ route('users') }}" class="sf-brand">Chat</a>
+        <nav>
             <a href="{{ route('dashboard') }}">Dashboard</a>
             <a href="{{ route('profile') }}">Account</a>
         </nav>
     </header>
-    <main class="c-main">{{ $slot }}</main>
+    <main class="sf-main">
+        @if (request()->routeIs('chat', 'chat.group'))
+            @include('designs.c._backdrop')
+        @endif
+        {{ $slot }}
+    </main>
 </body>
 </html>

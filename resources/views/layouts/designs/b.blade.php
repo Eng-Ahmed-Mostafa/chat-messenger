@@ -8,15 +8,15 @@
     @vite(['resources/css/designs/b.css', 'resources/js/app.js'])
 </head>
 <body class="ds-b">
-    <header class="b-bar">
-        <span class="b-brand">Chat</span>
-        <nav class="b-nav">
-            <a href="{{ route('users') }}" class="{{ request()->routeIs('users', 'chat', 'chat.group', 'create.group') ? 'is-active' : '' }}">Chats</a>
+    <header class="gr-bar">
+        <a href="{{ route('users') }}" class="gr-brand">Chat</a>
+        <nav class="gr-nav">
+            <a href="{{ route('users') }}">Conversations</a>
             <a href="{{ route('dashboard') }}">Dashboard</a>
             <a href="{{ route('profile') }}">Account</a>
         </nav>
-        <div class="b-user">{{ auth()->user()->name }}</div>
+        <span class="gr-me">{{ auth()->user()->name }}</span>
     </header>
-    <main class="b-main">{{ $slot }}</main>
+    <main class="gr-main {{ request()->routeIs('chat', 'chat.group') ? 'is-thread' : '' }}">{{ $slot }}</main>
 </body>
 </html>

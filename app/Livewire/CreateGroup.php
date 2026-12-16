@@ -48,6 +48,8 @@ class CreateGroup extends Component
     public function render()
     {
         $users = $this->userRepository->getAnotherUsers();
-        return view('livewire.create-group',compact('users'))->layout('layouts.app');
+        $design = \App\Support\Design::current();
+        return view('livewire.designs.'.$design.'.create-group', compact('users'))
+            ->layout('layouts.designs.'.$design);
     }
 }
