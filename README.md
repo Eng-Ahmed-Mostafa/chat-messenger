@@ -50,6 +50,8 @@ php artisan reverb:start
 npm run dev
 ```
 
+If the WebSocket server is not reachable, the app does not break: a send is still stored and still shows for the sender, and the chat page polls every few seconds so messages and typing text keep arriving instead of waiting for a manual refresh.
+
 For broadcasting, set `BROADCAST_CONNECTION=reverb` plus `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT` and `REVERB_SCHEME` in `.env`, along with the matching `VITE_REVERB_*` values that laravel-echo reads in the browser. Register two users in two browsers to see messages and typing indicators travel live.
 
 ## What it demonstrates

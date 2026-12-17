@@ -4,6 +4,8 @@ namespace App\Interface\Group;
 
 use App\Events\GroupTyping;
 use App\Models\Group;
+use App\Support\Realtime;
+use App\Support\Typing;
 use Illuminate\Support\Facades\Auth;
 
 class GroupRepository implements GroupInterFace
@@ -13,8 +15,11 @@ class GroupRepository implements GroupInterFace
         return Group::findOrFail($groupId);
     }
 
-    public function groupTyping(int $groupId): void{
-        broadcast(new GroupTyping($groupId, Auth::user()->name, Auth::id()))->toOthers();
+    public function groupTyping(int $groupId): void
+    {
+        Typing::mark(Typing::groupKey($groupId), Auth::id(), Auth::user()->name);
+
+        Realtime::broadcast(new GroupTyping($groupId, Auth::user()->name, Auth::id()));
     }
 
     public function createGroup(string $groupName)

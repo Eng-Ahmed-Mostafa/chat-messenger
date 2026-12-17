@@ -6,6 +6,7 @@ use App\Events\GroupMessageSent;
 use App\Events\SentMessage;
 use App\Models\GroupMessage;
 use App\Models\Message;
+use App\Support\Realtime;
 use Illuminate\Support\Facades\Auth;
 
 class MessageRepository implements MessageInterFace
@@ -36,7 +37,7 @@ class MessageRepository implements MessageInterFace
 
     public function sentMessage(Message $message)
     {
-        broadcast(new SentMessage($message))->toOthers();
+        Realtime::broadcast(new SentMessage($message));
     }
 
     // Group message methods
@@ -67,7 +68,7 @@ class MessageRepository implements MessageInterFace
 
     public function sentGroupMessage(GroupMessage $message)
     {
-        broadcast(new GroupMessageSent($message))->toOthers();
+        Realtime::broadcast(new GroupMessageSent($message));
     }
 
     /**

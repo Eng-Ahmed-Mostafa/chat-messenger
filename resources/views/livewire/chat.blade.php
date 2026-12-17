@@ -1,4 +1,9 @@
-<div class="sp-chat" wire:poll.60s="setOnline">
+<div class="sp-chat" id="chat-root"
+     data-my-id="{{ auth()->id() }}"
+     data-is-group="{{ $isGroup ? 'true' : 'false' }}"
+     data-group-id="{{ $isGroup ? $group->id : '' }}"
+     data-receiver-id="{{ $isGroup ? '' : $receiverId }}"
+     wire:poll.60s="sync">
     <header class="sp-head">
         <a href="{{ route('users') }}" class="sp-back" wire:navigate aria-label="All chats">&#8592;</a>
         <div>
@@ -28,8 +33,8 @@
             </div>
         @endforeach
 
-        <div id="typing-indicator" class="sp-typing is-hidden">
-            <span id="innerTypingIndicator">{{ $isGroup ? '' : $title . ' is typing...' }}</span>
+        <div id="typing-indicator" class="sp-typing {{ $typingLabel === '' ? 'is-hidden' : '' }}">
+            <span id="innerTypingIndicator">{{ $typingLabel }}</span>
         </div>
     </div>
 
@@ -43,5 +48,4 @@
         <p class="sp-err">{{ $message }}</p>
     @enderror
 
-    @include('livewire.partials.chat-script', ['isGroup' => $isGroup, 'groupId' => $isGroup ? $group->id : null, 'receiverId' => $isGroup ? null : $receiverId])
 </div>

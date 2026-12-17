@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Livewire\Concerns\LimitsMessageSending;
 use App\Models\User;
+use App\Support\Typing;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Renderless;
 use Livewire\Component;
@@ -24,7 +25,13 @@ class Chat extends Component
     public $chatMessages = [];
     public string $newMessage = '';
     public int $limit = 50;
-    protected $listeners = ['messageReceived'];
+
+    /**
+     * True when the WebSocket is not connected, so the browser polls for new
+     * messages instead of waiting for a push it will never receive.
+     */
+    public bool $fallbackPoll = false;
+    protected $listeners = ['messageReceived', 'typingChanged', 'realtimeUnavailable', 'realtimeConnected'];
 
     protected MessageInterFace $messageRepository;
     protected ChatInterFace $chatRepository;
@@ -96,14 +103,47 @@ class Chat extends Component
         $this->chatMessages = $this->messageRepository->getMessages($this->receiverId, $this->limit);
     }
 
+    /**
+     * Called by the browser every few seconds while the WebSocket is down.
+     */
+    public function sync()
+    {
+        $this->messageReceived();
+        $this->chatRepository->setOnline();
+    }
+
+    /**
+     * A typing event arrived (or expired): re-render so the indicator follows.
+     */
+    public function typingChanged()
+    {
+        //
+    }
+
+    public function realtimeUnavailable()
+    {
+        $this->fallbackPoll = true;
+    }
+
+    public function realtimeConnected()
+    {
+        $this->fallbackPoll = false;
+    }
+
 
     public function render()
     {
+        $typingNames = Typing::names(
+            Typing::directKey(Auth::id(), $this->receiverId),
+            Auth::id()
+        );
+
         return view('livewire.chat', [
             'isGroup' => false,
             'title' => $this->receiverName,
             'group' => null,
             'receiverId' => $this->receiverId,
+            'typingLabel' => Typing::label($typingNames),
             'hasMore' => $this->messageRepository->countMessages($this->receiverId) > count($this->chatMessages),
         ])->layout('layouts.app');
     }

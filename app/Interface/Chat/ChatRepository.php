@@ -3,6 +3,8 @@
 namespace App\Interface\Chat;
 
 use App\Events\UserTyping;
+use App\Support\Realtime;
+use App\Support\Typing;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 
@@ -10,7 +12,9 @@ class ChatRepository implements ChatInterFace
 {
     public function userTyping(int $senderId, int $receiverId)
     {
-        broadcast(new UserTyping($senderId, $receiverId))->toOthers();
+        Typing::mark(Typing::directKey($senderId, $receiverId), $senderId, Auth::user()->name);
+
+        Realtime::broadcast(new UserTyping($senderId, $receiverId));
     }
 
     public function setOnline()
