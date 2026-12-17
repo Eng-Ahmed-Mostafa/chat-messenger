@@ -257,3 +257,10 @@
 .app .ds-form a.a-btn{color:#fbf8f3;font-size:13.5px;font-weight:500}
 .app .ds-form a.a-btn:hover{color:#fbf8f3}
 .app .ds-form a.a-btn.a-ghost{color:var(--ink)}
+
+/* Auth and profile forms: the Breeze markup carries Tailwind spacing utilities
+   and these layouts ship only chat.css, so the form itself provides the rhythm
+   between fields and keeps the last row (link + submit) apart. */
+.app .ds-form form{display:flex;flex-direction:column;gap:14px}
+.app .ds-form form > .flex{margin-top:4px}
+.app .ds-form form > .flex > :first-child{margin-right:auto}
