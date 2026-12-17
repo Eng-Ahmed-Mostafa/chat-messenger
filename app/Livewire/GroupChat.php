@@ -29,7 +29,7 @@ class GroupChat extends Component
      * messages instead of waiting for a push it will never receive.
      */
     public bool $fallbackPoll = false;
-    protected $listeners = ['messageReceived', 'typingChanged', 'realtimeUnavailable', 'realtimeConnected'];
+    protected $listeners = ['messageReceived', 'typingChanged', 'stoppedTyping', 'realtimeUnavailable', 'realtimeConnected'];
     protected GroupInterFace $groupRepository;
     protected MessageInterFace $messageRepository;
 
@@ -61,6 +61,10 @@ class GroupChat extends Component
         if (! $this->ensureCanSendMessages()) {
             return;
         }
+
+        // Sending ends the typing state: the rest of the group must stop
+        // showing "is typing..." now, not when the six second TTL runs out.
+        $this->groupRepository->groupStoppedTyping($this->group->id);
 
         $message = $this->messageRepository->createGroupMessage($this->group->id, $this->newMessage);
 
@@ -110,6 +114,17 @@ class GroupChat extends Component
     public function typingChanged()
     {
         //
+    }
+
+    /**
+     * The box was emptied, the person stopped typing, or the message went out.
+     */
+    #[Renderless]
+    public function stoppedTyping()
+    {
+        $this->ensureMember();
+
+        $this->groupRepository->groupStoppedTyping($this->group->id);
     }
 
     public function realtimeUnavailable()

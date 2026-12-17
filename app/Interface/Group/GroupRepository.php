@@ -22,6 +22,13 @@ class GroupRepository implements GroupInterFace
         Realtime::broadcast(new GroupTyping($groupId, Auth::user()->name, Auth::id()));
     }
 
+    public function groupStoppedTyping(int $groupId): void
+    {
+        Typing::forget(Typing::groupKey($groupId), Auth::id());
+
+        Realtime::broadcast(new GroupTyping($groupId, Auth::user()->name, Auth::id()));
+    }
+
     public function createGroup(string $groupName)
     {
         return Group::create(['name' => $groupName]);

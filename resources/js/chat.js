@@ -2,6 +2,7 @@ import './bootstrap';
 
 const POLL_INTERVAL = 4000;
 const TYPING_TTL = 6500;
+const TYPING_IDLE = 3000;
 
 /**
  * The chat component puts its ids on #chat-root, so this file reads them from
@@ -45,6 +46,67 @@ function typingChanged() {
     window.chatTypingTimer = setTimeout(function () {
         Livewire.dispatch('typingChanged');
     }, TYPING_TTL);
+}
+
+function hideTypingIndicator() {
+    const wrap = document.getElementById('typing-indicator');
+    const inner = document.getElementById('innerTypingIndicator');
+
+    if (inner) {
+        inner.textContent = '';
+    }
+
+    if (wrap) {
+        wrap.classList.add('is-hidden');
+    }
+}
+
+/**
+ * Stop the typing state when it stops being true: the message went out, the box
+ * was emptied, or nobody has typed for a few seconds. Without this the other
+ * side keeps reading "is typing..." until the server TTL runs out, which is
+ * what it looked like after a message had already arrived.
+ */
+function bindTyping() {
+    const input = document.getElementById('message-input');
+
+    if (!input || input.dataset.typingBound) {
+        return;
+    }
+
+    input.dataset.typingBound = 'true';
+
+    const stop = function () {
+        clearTimeout(window.chatTypingIdle);
+        hideTypingIndicator();
+
+        if (!window.chatTypingSent) {
+            return;
+        }
+
+        window.chatTypingSent = false;
+        Livewire.dispatch('stoppedTyping');
+    };
+
+    input.addEventListener('input', function () {
+        if (input.value.trim() === '') {
+            stop();
+
+            return;
+        }
+
+        window.chatTypingSent = true;
+
+        clearTimeout(window.chatTypingIdle);
+        window.chatTypingIdle = setTimeout(stop, TYPING_IDLE);
+    });
+
+    const form = input.closest('form');
+
+    if (form && !form.dataset.typingBound) {
+        form.dataset.typingBound = 'true';
+        form.addEventListener('submit', stop);
+    }
 }
 
 function startFallbackPolling() {
@@ -177,6 +239,7 @@ function wire() {
         }
     }
 
+    bindTyping();
     watchRealtime();
     watchThreadGrowth();
     scrollToLatest();

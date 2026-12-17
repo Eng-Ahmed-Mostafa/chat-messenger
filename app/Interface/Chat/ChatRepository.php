@@ -17,6 +17,13 @@ class ChatRepository implements ChatInterFace
         Realtime::broadcast(new UserTyping($senderId, $receiverId));
     }
 
+    public function userStoppedTyping(int $senderId, int $receiverId)
+    {
+        Typing::forget(Typing::directKey($senderId, $receiverId), $senderId);
+
+        Realtime::broadcast(new UserTyping($senderId, $receiverId));
+    }
+
     public function setOnline()
     {
         Cache::put('user-is-online-' . Auth::id(), true, now()->addMinutes(5));

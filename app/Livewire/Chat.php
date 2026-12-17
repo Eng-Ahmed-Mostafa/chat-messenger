@@ -31,7 +31,7 @@ class Chat extends Component
      * messages instead of waiting for a push it will never receive.
      */
     public bool $fallbackPoll = false;
-    protected $listeners = ['messageReceived', 'typingChanged', 'realtimeUnavailable', 'realtimeConnected'];
+    protected $listeners = ['messageReceived', 'typingChanged', 'stoppedTyping', 'realtimeUnavailable', 'realtimeConnected'];
 
     protected MessageInterFace $messageRepository;
     protected ChatInterFace $chatRepository;
@@ -61,6 +61,10 @@ class Chat extends Component
         if (! $this->ensureCanSendMessages()) {
             return;
         }
+
+        // Sending ends the typing state: the other side must stop showing
+        // "is typing..." now, not when the six second TTL runs out.
+        $this->chatRepository->userStoppedTyping(Auth::id(), $this->receiverId);
 
         $message = $this->messageRepository->createMessage($this->receiverId, $this->newMessage);
 
@@ -118,6 +122,15 @@ class Chat extends Component
     public function typingChanged()
     {
         //
+    }
+
+    /**
+     * The box was emptied, the person stopped typing, or the message went out.
+     */
+    #[Renderless]
+    public function stoppedTyping()
+    {
+        $this->chatRepository->userStoppedTyping(Auth::id(), $this->receiverId);
     }
 
     public function realtimeUnavailable()

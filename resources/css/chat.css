@@ -264,3 +264,13 @@
 .app .ds-form form{display:flex;flex-direction:column;gap:14px}
 .app .ds-form form > .flex{margin-top:4px}
 .app .ds-form form > .flex > :first-child{margin-right:auto}
+
+/* Consecutive messages from one sender read as one block: tight spacing inside a
+   run, a gap between runs, and the bubble tail only on the last message of a run. */
+.sp-thread{gap:2px}
+.sp-msg.is-run-first{margin-top:10px}
+.sp-thread > .sp-msg.is-run-first:first-child{margin-top:0}
+.sp-msg.is-mine:not(.is-run-last) .sp-bubble{border-bottom-right-radius:14px}
+.sp-msg.is-theirs:not(.is-run-last) .sp-bubble{border-bottom-left-radius:14px}
+.sp-typing{margin-top:8px}
+.sp-thread > .sp-older{margin-bottom:6px}

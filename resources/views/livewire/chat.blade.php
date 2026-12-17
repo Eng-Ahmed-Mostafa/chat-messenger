@@ -23,13 +23,25 @@
             <button type="button" wire:click="loadOlder" data-load-older class="sp-older">Load older messages</button>
         @endif
 
-        @foreach ($chatMessages as $msg)
-            <div class="sp-msg {{ $msg->sender_id === auth()->id() ? 'is-mine' : 'is-theirs' }}">
-                @if ($isGroup && $msg->sender_id !== auth()->id())
+        @php($thread = collect($chatMessages)->values())
+        @php($lastIndex = $thread->count() - 1)
+
+        @foreach ($thread as $index => $msg)
+            @php($previous = $index > 0 ? $thread[$index - 1] : null)
+            @php($following = $index < $lastIndex ? $thread[$index + 1] : null)
+            {{-- A run is consecutive messages from one sender: the name sits on its first
+                 message and the time on its last one, so a burst reads as one block. --}}
+            @php($startsRun = $previous === null || $previous->sender_id !== $msg->sender_id)
+            @php($endsRun = $following === null || $following->sender_id !== $msg->sender_id)
+
+            <div class="sp-msg {{ $msg->sender_id === auth()->id() ? 'is-mine' : 'is-theirs' }} {{ $startsRun ? 'is-run-first' : '' }} {{ $endsRun ? 'is-run-last' : '' }}">
+                @if ($isGroup && $msg->sender_id !== auth()->id() && $startsRun)
                     <span class="sp-speaker">{{ $msg->sender->name }}</span>
                 @endif
                 <div class="sp-bubble">{{ $msg->message }}</div>
-                <span class="sp-when">{{ $msg->created_at->diffForHumans() }}</span>
+                @if ($endsRun)
+                    <span class="sp-when">{{ $msg->created_at->diffForHumans() }}</span>
+                @endif
             </div>
         @endforeach
 

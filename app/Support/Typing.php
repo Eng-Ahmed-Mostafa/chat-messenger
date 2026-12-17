@@ -40,6 +40,25 @@ class Typing
     }
 
     /**
+     * Drop one person from the list: they sent the message, emptied the box or
+     * stopped typing, so the label should go now rather than when the TTL runs out.
+     */
+    public static function forget(string $key, int $userId): void
+    {
+        $entries = self::fresh($key);
+
+        unset($entries[$userId]);
+
+        if ($entries === []) {
+            Cache::forget($key);
+
+            return;
+        }
+
+        Cache::put($key, $entries, now()->addSeconds(self::TTL_SECONDS * 2));
+    }
+
+    /**
      * Names of everyone else typing in the conversation, oldest first.
      *
      * @return string[]
