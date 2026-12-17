@@ -1,4 +1,4 @@
-<div>
+<div wire:poll.5s>
     <div class="sp-empty">
         <div>
             <h2>Pick a conversation</h2>

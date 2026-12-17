@@ -7,16 +7,14 @@
     <title>{{ config('app.name', 'Chat') }}</title>
     @vite(['resources/css/chat.css', 'resources/js/app.js'])
 </head>
-<body class="app">
-    @php($people = \App\Support\Conversations::people())
-    @php($groups = \App\Support\Conversations::groups())
+<body class="app" data-user-id="{{ auth()->id() }}">
     <div class="sp">
         <aside class="sp-side">
             <div class="sp-top">
                 <a href="{{ route('users') }}" class="sp-brand">Chat</a>
                 <a href="{{ route('create.group') }}" class="sp-new">New group</a>
             </div>
-            @include('partials.chat-list', ['people' => $people, 'groups' => $groups])
+            @livewire('chat-list')
             <div class="sp-foot">
                 <span>{{ auth()->user()->name }}</span>
                 <a href="{{ route('profile') }}">Account</a>

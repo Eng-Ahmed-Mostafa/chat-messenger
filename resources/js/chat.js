@@ -213,6 +213,25 @@ function watchThreadGrowth() {
     }).observe(box, { childList: true, subtree: true });
 }
 
+/**
+ * The sidebar is its own component and polls on its own, so it stays current
+ * without a socket. With a socket we can do better and refresh it the moment a
+ * group is created or someone is added, on any page of the app.
+ */
+function wireSidebar() {
+    const userId = document.body.dataset.userId;
+
+    if (!userId || !window.Echo || window.chatListSubscribed) {
+        return;
+    }
+
+    window.chatListSubscribed = true;
+
+    window.Echo.private('user.' + userId).listen('ConversationListChanged', function () {
+        Livewire.dispatch('conversationsChanged');
+    });
+}
+
 function wire() {
     const chat = currentChat();
 
@@ -277,5 +296,12 @@ document.addEventListener('click', function (event) {
     }, 50);
 });
 
-document.addEventListener('DOMContentLoaded', wire);
-document.addEventListener('livewire:navigated', wire);
+document.addEventListener('DOMContentLoaded', function () {
+    wireSidebar();
+    wire();
+});
+
+document.addEventListener('livewire:navigated', function () {
+    wireSidebar();
+    wire();
+});

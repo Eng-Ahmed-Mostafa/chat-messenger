@@ -10,6 +10,10 @@ Broadcast::channel('typing.{typerId}.{receiverId}', function ($user, $typerId, $
     return (int) $user->id === (int) $receiverId || (int) $user->id === (int) $typerId;
 });
 
+Broadcast::channel('user.{userId}', function ($user, $userId) {
+    return (int) $user->id === (int) $userId;
+});
+
 Broadcast::channel('group.{groupId}', function ($user, $groupId) {
     return $user->groups()->where('groups.id', $groupId)->exists();
 });

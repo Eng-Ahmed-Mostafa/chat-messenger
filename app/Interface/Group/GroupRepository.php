@@ -2,6 +2,7 @@
 
 namespace App\Interface\Group;
 
+use App\Events\ConversationListChanged;
 use App\Events\GroupTyping;
 use App\Models\Group;
 use App\Support\Realtime;
@@ -38,5 +39,11 @@ class GroupRepository implements GroupInterFace
     {
         $group = $this->getGroupById($groupId);
         $group->users()->attach($userIds);
+
+        // Tell everyone in the group that their sidebar changed, so the group
+        // appears for the people just added without a reload.
+        foreach ($userIds as $userId) {
+            Realtime::broadcast(new ConversationListChanged((int) $userId));
+        }
     }
 }
