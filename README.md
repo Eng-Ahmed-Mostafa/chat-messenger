@@ -1,4 +1,4 @@
-# Chat app
+# Chat Messenger
 
 A real-time chat application built with Laravel 11, Livewire 3 and Laravel Reverb. One-to-one conversations and group chats, with typing indicators, online/offline presence, and messages that arrive without a page refresh.
 
