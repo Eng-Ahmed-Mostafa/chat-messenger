@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'Chat') }}</title>
+    @php
+        $broadcastConnection = config('broadcasting.default');
+        $broadcastConfig = config("broadcasting.connections.{$broadcastConnection}", []);
+    @endphp
+    <script>
+        window.chatBroadcast = {
+            broadcaster: @json($broadcastConnection),
+            key: @json($broadcastConfig['key'] ?? null),
+            cluster: @json($broadcastConfig['options']['cluster'] ?? null),
+            wsHost: @json($broadcastConfig['options']['host'] ?? null),
+            wsPort: @json((int) ($broadcastConfig['options']['port'] ?? 80)),
+            wssPort: @json((int) ($broadcastConfig['options']['port'] ?? 443)),
+            forceTLS: @json((bool) ($broadcastConfig['options']['useTLS'] ?? true)),
+        };
+    </script>
     @vite(['resources/css/chat.css', 'resources/js/app.js'])
 </head>
 <body class="app" data-user-id="{{ auth()->id() }}">
