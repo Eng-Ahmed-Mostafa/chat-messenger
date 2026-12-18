@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-
 # --- build the Vite assets ---
 FROM node:20-alpine AS assets
 WORKDIR /app
