@@ -28,6 +28,7 @@ RUN composer install --no-dev --no-interaction --no-progress --prefer-dist \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chmod -R 777 storage bootstrap/cache
 
-EXPOSE 10000
+ENV PORT=3000
+EXPOSE 3000
 
 CMD ["sh", "docker/entrypoint.sh"]
